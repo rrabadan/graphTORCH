@@ -1,73 +1,29 @@
 # graphTORCH
 
-graphTORCH is a PyTorch-based framework for applying Graph Neural Networks (GNNs) to Track-Hit association in the LHCb TORCH detector. It models the detector data as a bipartite graph where `track` and `hit` nodes are connected, and GNNs are used for edge classification to associate hits with their corresponding tracks.
+`graphTORCH` is a pure-PyTorch neural reconstruction framework for the LHCb TORCH detector, designed as a fast ML alternative to the analytical unbinned reconstruction in `TorchPID.jl`.
 
-## Features
+- **Stage 1 (current focus):** Track–Hit photon association per optically isolated TORCH module.
+- **Stage 2 (planned):** Joint end-to-end Particle Identification ($\pi / K / p$ separation).
 
-- **Data Processing**: Converts ROOT files into PyTorch Geometric `HeteroData` objects.
-- **Physics-Aware Preprocessing**: Includes Time-of-Flight (ToF) calculations, spatial scaling, and delta-feature construction.
-- **Heterogeneous Graphs**: Models relationships between `track` and `hit` nodes using a bipartite graph structure.
-
-## Project Structure
-
-```text
-graphTORCH/
-├── data/               # Raw and processed dataset storage
-├── models/             # Saved model checkpoints (.pth)
-├── src/graphtorch/     # source code
-│   ├── dataset.py      # ROOT to PyG dataset conversion
-│   ├── model.py        # GNN model architecture
-│   ├── train.py        # Training logic
-│   └── evaluate.py     # Evaluation and basic plotting
-├── main.py             # Simple entry point for training
-└── pyproject.toml      # Project dependencies and script entry points
-```
+See [docs/baseline_v0.md](docs/baseline_v0.md) for recorded baseline metrics and `TorchPID.jl` latency targets.
 
 ## Installation
 
-This project uses `uv` for dependency management. To set up the environment:
+Local development (managed with `uv`):
 
 ```bash
 uv sync
 ```
 
-Alternatively, you can install the package in editable mode using pip:
+Google Colab / pip editable install (pure PyTorch):
 
 ```bash
 pip install -e .
 ```
 
-## Usage
-
-The project provides three main command-line interfaces (CLIs) defined in `pyproject.toml`.
-
-### 1. Data Preparation
-Convert ROOT files into a processed PyTorch Geometric dataset:
+## Development Checks
 
 ```bash
-graphtorch-dataset --root_dir ./data --input_file path/to/your/file.root --tree_name events
+uv run pytest
+uv run ruff check .
 ```
-
-### 2. Training
-Train the GNN model on the processed dataset:
-
-```bash
-graphtorch-train --input_file path/to/your/file.root --epochs 20 --batch_size 64
-```
-*Note: The model will be saved to `models/graphtorch_model.pth` by default.*
-
-### 3. Evaluation
-Evaluate a trained model and generate a ROC curve:
-
-```bash
-graphtorch-evaluate --input_file path/to/your/file.root --model_path models/graphtorch_model.pth
-```
-This script will output performance metrics and save a `roc_curve.png` plot.
-
-## Dependencies
-
-- **PyTorch & PyTorch Geometric**: Core GNN framework.
-- **Uproot**: For reading ROOT files.
-- **Awkward Array**: For handling ragged physics data.
-- **Scikit-learn**: For evaluation metrics.
-- **Matplotlib & Seaborn**: For visualization.
