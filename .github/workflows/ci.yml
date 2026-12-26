@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv and Python ${{ matrix.python-version }}
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies (CPU PyTorch)
+        run: |
+          uv venv --python ${{ matrix.python-version }}
+          uv pip install --torch-backend=cpu -e . --group dev
+
+      - name: Lint with ruff
+        run: uv run --no-sync ruff check .
+
+      - name: Run unit tests
+        run: uv run --no-sync pytest -m "not data and not slow"
