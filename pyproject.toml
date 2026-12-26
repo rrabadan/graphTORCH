@@ -33,6 +33,10 @@ packages = ["src/graphtorch"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+markers = [
+    "data: tests requiring local ROOT files under data/",
+    "slow: slow training or integration tests",
+]
 
 [tool.ruff]
 line-length = 100
